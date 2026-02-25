@@ -8,7 +8,7 @@ export const getImageUrl = (path?: string): string => {
   if (/^https?:\/\//i.test(clean)) return clean;
 
   // กันกรณีมี/ไม่มีสแลชต้นทางให้เหลือแบบเดียว
-  const base = 'http://localhost:3000'.replace(/\/+$/, '');
+  const base = 'https://football-shop-api.onrender.com'.replace(/\/+$/, '');
   const rel = clean.replace(/^\/+/, '');
 
   return `${base}/${rel}`;

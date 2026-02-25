@@ -8,17 +8,17 @@ import {
     clearCart
 } from '../features/features/cart/cartSlice';
 import type { CartItem } from '../types/cart';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // ✅ นำเข้า useNavigate
 
 // ✅ ใช้ยูทิลเดียวกับ ProductCard/Detail เพื่อแก้ path รูปจากโฟลเดอร์ uploads
 import { getImageUrl } from '../utils/getImageUrl';
 
 const Cart: React.FC = () => {
+    const navigate = useNavigate(); // ✅ เรียกใช้งาน useNavigate
 
-// [อ่าน state ตะกร้า + เตรียม dispatch]
+    // [อ่าน state ตะกร้า + เตรียม dispatch]
     const { items, totalAmount } = useAppSelector(state => state.cart);
     const dispatch = useAppDispatch();
-
 
     // [Event: เพิ่มจำนวน +1 ชิ้น] (เรียก addCartItem)
     const handleIncrease = (item: CartItem) => {
@@ -29,7 +29,8 @@ const Cart: React.FC = () => {
     const handleDecrease = (id: string) => {
         dispatch(decreaseQuantity(id));
     };
-// [Event: ลบรายการทิ้งทั้งก้อน]
+
+    // [Event: ลบรายการทิ้งทั้งก้อน]
     const handleRemove = (id: string) => {
         dispatch(removeCartItem(id));
     };
@@ -39,6 +40,22 @@ const Cart: React.FC = () => {
         if (window.confirm('คุณแน่ใจหรือไม่ที่จะล้างตะกร้าสินค้าทั้งหมด?')) {
             dispatch(clearCart());
         }
+    };
+
+    // ✅ [Event: ไปหน้าชำระเงิน พร้อมส่งข้อมูลตะกร้าไปด้วย]
+    const handleCheckout = () => {
+        if (items.length === 0) {
+            alert('ตะกร้าสินค้าว่างเปล่า กรุณาเลือกซื้อสินค้าก่อนครับ');
+            return;
+        }
+
+        // ใช้ navigate ไปที่ /checkout พร้อมแนบ state (items และ total) ไปด้วย
+        navigate('/checkout', {
+            state: {
+                items: items,
+                total: totalAmount
+            }
+        });
     };
 
     // [กรณีว่างเปล่า] โชว์ข้อความ + ปุ่มกลับไปเลือกซื้อ
@@ -164,7 +181,9 @@ const Cart: React.FC = () => {
                             <span className="text-primary-green">{totalAmount.toLocaleString()} ฿</span>
                         </div>
 
+                        {/* ✅ เรียกใช้ handleCheckout เมื่อกดปุ่ม */}
                         <button
+                            onClick={handleCheckout}
                             className="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-300 shadow-md"
                         >
                             ดำเนินการชำระเงิน

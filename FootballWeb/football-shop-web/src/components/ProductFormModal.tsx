@@ -27,7 +27,7 @@ const uploadImage = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('image', file);
 
-    const response = await fetch('http://localhost:3000/api/upload/product-image', {
+    const response = await fetch('https://football-shop-api.onrender.com/api/upload/product-image', {
         method: 'POST',
         body: formData,
     });
@@ -256,7 +256,7 @@ const ProductFormModal: React.FC<ProductFormModalProps> = ({ isOpen, onClose, cu
                                 </p>
                                 {hasExistingImage && !selectedFile && (
                                     <img
-                                        src={`http://localhost:3000/${currentProduct!.imageUrl}`}
+                                        src={`https://football-shop-api.onrender.com//${currentProduct!.imageUrl}`}
                                         alt="Product Preview"
                                         className="w-24 h-24 object-cover rounded-md border"
                                     />

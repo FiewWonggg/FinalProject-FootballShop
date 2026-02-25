@@ -1,23 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { NestExpressApplication } from '@nestjs/platform-express';
-import { join } from 'path';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create(AppModule);
 
-  app.setGlobalPrefix('api');
-
+  // 1. เปิดระบบ CORS (สำคัญมาก! ไม่งั้น Frontend บน Vercel จะยิง API มาไม่เข้า)
   app.enableCors({
-    origin: 'http://localhost:5173', 
+    origin: '*', // ตอนนี้ยอมให้ทุกเว็บเรียกใช้งานได้ก่อน (ถ้าขึ้นจริงจังค่อยเปลี่ยนเป็น URL ของ Frontend)
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
-  // ไฟล์ในโฟลเดอร์ 'uploads' จะเข้าถึงได้ผ่าน URL /uploads/ชื่อไฟล์.png
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
-    prefix: '/uploads/', // กำหนด prefix ให้กับ URL ที่ใช้เรียกรูปภาพ
-  });
 
-  await app.listen(process.env.PORT ?? 3000);
+  // 2. เซ็ต Global Prefix (ถ้าคุณใช้อยู่)
+  app.setGlobalPrefix('api');
+
+  // 3. ปรับให้ใช้ PORT จากโฮสต์ (Render จะสุ่ม Port มาให้เรา ไม่ใช่ 3000 เสมอไป)
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+  console.log(`Application is running on: ${await app.getUrl()}`);
 }
 bootstrap();
